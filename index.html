@@ -1,0 +1,284 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>数学与物理可视化实验室</title>
+  <link rel="stylesheet" href="./styles.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+  <script defer src="./app.js"></script>
+</head>
+<body>
+  <div class="texture"></div>
+  <header class="topbar">
+    <div>
+      <h1>数学与物理可视化实验室</h1>
+      <p>H5 交互页面：参数可调、实时渲染、实验数据导出</p>
+    </div>
+    <div class="global-tools">
+      <label class="tool">
+        当前模块
+        <select id="moduleSelect"></select>
+      </label>
+      <button id="toggleSidebarBtn" class="small-btn">收起左侧</button>
+      <button id="exportCsvBtn" class="action-btn">导出 CSV</button>
+      <button id="exportPngBtn" class="action-btn">导出图片</button>
+      <span id="statusText" class="status">准备就绪</span>
+    </div>
+  </header>
+
+  <main class="workspace">
+    <nav class="module-menu" id="moduleMenu"></nav>
+
+    <section class="viewer">
+      <article class="module active" id="module-pythagorean" data-module="pythagorean" data-title="勾股定理验证">
+        <h2>勾股定理验证（动态切割与拼补）</h2>
+        <p class="formula">\(a^2 + b^2 = c^2,\quad c=\sqrt{a^2+b^2}\)</p>
+        <div class="controls">
+          <label>a <input id="pythA" type="range" min="1" max="8" step="0.1" value="3"><span id="pythAVal"></span></label>
+          <label>b <input id="pythB" type="range" min="1" max="8" step="0.1" value="4"><span id="pythBVal"></span></label>
+          <label>拼补进度 <input id="pythProgress" type="range" min="0" max="1" step="0.01" value="0"><span id="pythProgressVal"></span></label>
+          <button id="pythPlay" class="small-btn">播放拼补动画</button>
+        </div>
+        <canvas id="pythCanvas" class="viz-canvas"></canvas>
+      </article>
+
+      <article class="module" id="module-pi" data-module="pi" data-title="圆周率 π 可视化">
+        <h2>圆周率 \( \pi \) 可视化（圆在数轴上滚动）</h2>
+        <p class="formula">\(C=\pi d=2\pi r,\quad s=r\theta\)</p>
+        <div class="controls">
+          <label>半径 r <input id="piRadius" type="range" min="20" max="80" step="1" value="36"><span id="piRadiusVal"></span></label>
+          <label>转速（圈/秒） <input id="piSpeed" type="range" min="0.2" max="2.0" step="0.1" value="0.8"><span id="piSpeedVal"></span></label>
+          <button id="piToggle" class="small-btn">暂停</button>
+          <button id="piReset" class="small-btn">复位</button>
+        </div>
+        <canvas id="piCanvas" class="viz-canvas"></canvas>
+      </article>
+
+      <article class="module" id="module-quadratic" data-module="quadratic" data-title="二次函数实验室">
+        <h2>二次函数实验室</h2>
+        <p class="formula">\(f(x)=ax^2+bx+c\)</p>
+        <div class="controls">
+          <label>a <input id="quadA" type="range" min="-3" max="3" step="0.1" value="1"><span id="quadAVal"></span></label>
+          <label>b <input id="quadB" type="range" min="-10" max="10" step="0.1" value="0"><span id="quadBVal"></span></label>
+          <label>c <input id="quadC" type="range" min="-10" max="10" step="0.1" value="0"><span id="quadCVal"></span></label>
+          <div class="readout" id="quadInfo"></div>
+        </div>
+        <canvas id="quadCanvas" class="viz-canvas"></canvas>
+      </article>
+
+      <article class="module" id="module-functionplot" data-module="functionplot" data-title="通用函数绘图器">
+        <h2>通用函数绘图器（单函数 / 多函数同轴对比）</h2>
+        <p class="formula">\(y=f(x)\), 支持多条曲线 \(f_1(x),f_2(x),\cdots\)</p>
+        <div class="fn-editor">
+          <label for="funcInput">输入函数（每行一条，或使用分号分隔）</label>
+          <textarea id="funcInput" rows="4">sin(x)
+0.1*x^3-x
+cos(x)+0.5</textarea>
+          <div class="editor-actions">
+            <button id="funcPlotBtn" class="small-btn">绘制函数</button>
+            <button id="funcDemoBtn" class="small-btn">示例函数</button>
+            <button id="funcResetViewBtn" class="small-btn">重置视图</button>
+            <button id="funcClearBtn" class="small-btn">清空输入</button>
+          </div>
+          <p class="note">支持：+ - * / ^ ()，常量 pi/e，函数 sin cos tan asin acos atan sinh cosh tanh abs sqrt exp log ln。滚轮缩放，拖拽平移。</p>
+        </div>
+        <div class="controls">
+          <label>x 最小值 <input id="funcXMin" type="range" min="-500" max="499.5" step="0.5" value="-10"><span id="funcXMinVal"></span></label>
+          <label>x 最大值 <input id="funcXMax" type="range" min="-499.5" max="500" step="0.5" value="10"><span id="funcXMaxVal"></span></label>
+          <label>采样点 <input id="funcSamples" type="range" min="200" max="2000" step="50" value="900"><span id="funcSamplesVal"></span></label>
+          <div class="readout" id="funcInfo"></div>
+        </div>
+        <canvas id="funcCanvas" class="viz-canvas"></canvas>
+      </article>
+
+      <article class="module" id="module-fractal" data-module="fractal" data-title="分形几何生成">
+        <h2>分形几何生成（科赫雪花 / 曼德博集合）</h2>
+        <p class="formula">\(z_{n+1}=z_n^2+c\)</p>
+        <div class="controls">
+          <label>类型
+            <select id="fractalType">
+              <option value="koch">科赫雪花</option>
+              <option value="mandelbrot">曼德博集合</option>
+            </select>
+          </label>
+          <label>科赫迭代 <input id="kochIter" type="range" min="0" max="5" step="1" value="3"><span id="kochIterVal"></span></label>
+          <label>曼德博迭代 <input id="mandelIter" type="range" min="30" max="260" step="10" value="120"><span id="mandelIterVal"></span></label>
+          <button id="fractalReset" class="small-btn">重置曼德博视角</button>
+        </div>
+        <canvas id="fractalCanvas" class="viz-canvas"></canvas>
+      </article>
+
+      <article class="module" id="module-projectile" data-module="projectile" data-title="抛体运动">
+        <h2>抛体运动（自由落体 vs 平抛）</h2>
+        <p class="formula">\(x=v_0t,\quad y=h-\frac{1}{2}gt^2\)</p>
+        <div class="controls">
+          <label>平抛初速 \(v_0\) <input id="projV0" type="range" min="5" max="50" step="1" value="25"><span id="projV0Val"></span></label>
+          <label>初始高度 h <input id="projH" type="range" min="20" max="220" step="1" value="130"><span id="projHVal"></span></label>
+          <label>重力加速度 g <input id="projG" type="range" min="3" max="20" step="0.1" value="9.8"><span id="projGVal"></span></label>
+          <button id="projToggle" class="small-btn">暂停</button>
+          <button id="projReset" class="small-btn">重置</button>
+        </div>
+        <canvas id="projCanvas" class="viz-canvas"></canvas>
+      </article>
+
+      <article class="module" id="module-momentum" data-module="momentum" data-title="动量守恒模拟">
+        <h2>动量守恒模拟（弹性碰撞）</h2>
+        <p class="formula">\(m_1v_1+m_2v_2=\text{const}\)</p>
+        <div class="controls">
+          <label>\(m_1\) <input id="momM1" type="range" min="0.5" max="5" step="0.1" value="1.5"><span id="momM1Val"></span></label>
+          <label>\(m_2\) <input id="momM2" type="range" min="0.5" max="5" step="0.1" value="2.5"><span id="momM2Val"></span></label>
+          <label>\(v_1\) <input id="momV1" type="range" min="-10" max="10" step="0.1" value="6"><span id="momV1Val"></span></label>
+          <label>\(v_2\) <input id="momV2" type="range" min="-10" max="10" step="0.1" value="-2"><span id="momV2Val"></span></label>
+          <button id="momReset" class="small-btn">重新开始</button>
+          <div class="readout" id="momInfo"></div>
+        </div>
+        <canvas id="momCanvas" class="viz-canvas"></canvas>
+      </article>
+
+      <article class="module" id="module-pendulum" data-module="pendulum" data-title="单摆实验">
+        <h2>单摆实验</h2>
+        <p class="formula">\(\theta''+\frac{g}{L}\sin\theta=0\)</p>
+        <div class="controls">
+          <label>摆长 L(m) <input id="penL" type="range" min="0.5" max="5" step="0.1" value="2"><span id="penLVal"></span></label>
+          <label>重力 g <input id="penG" type="range" min="3" max="20" step="0.1" value="9.8"><span id="penGVal"></span></label>
+          <label>初始角 \( \theta_0 \) <input id="penTheta" type="range" min="5" max="85" step="1" value="35"><span id="penThetaVal"></span></label>
+          <label>阻尼 <input id="penDamp" type="range" min="0" max="0.1" step="0.005" value="0.01"><span id="penDampVal"></span></label>
+          <button id="penReset" class="small-btn">重置</button>
+          <div class="readout" id="penInfo"></div>
+        </div>
+        <canvas id="penCanvas" class="viz-canvas"></canvas>
+      </article>
+
+      <article class="module" id="module-electrostatic" data-module="electrostatic" data-title="静电场线">
+        <h2>静电场线（点电荷分布）</h2>
+        <p class="formula">\(\vec E=\sum_i k\frac{q_i\vec r_i}{|\vec r_i|^3}\)</p>
+        <div class="controls">
+          <label>\(q_1\) <input id="fieldQ1" type="range" min="-5" max="5" step="0.1" value="3"><span id="fieldQ1Val"></span></label>
+          <label>\(q_2\) <input id="fieldQ2" type="range" min="-5" max="5" step="0.1" value="-2"><span id="fieldQ2Val"></span></label>
+          <label>\(x_1\%\) <input id="fieldX1" type="range" min="15" max="85" step="1" value="35"><span id="fieldX1Val"></span></label>
+          <label>\(x_2\%\) <input id="fieldX2" type="range" min="15" max="85" step="1" value="65"><span id="fieldX2Val"></span></label>
+          <label>\(y_1\%\) <input id="fieldY1" type="range" min="20" max="80" step="1" value="50"><span id="fieldY1Val"></span></label>
+          <label>\(y_2\%\) <input id="fieldY2" type="range" min="20" max="80" step="1" value="50"><span id="fieldY2Val"></span></label>
+        </div>
+        <canvas id="fieldCanvas" class="viz-canvas"></canvas>
+      </article>
+
+      <article class="module" id="module-lorentz" data-module="lorentz" data-title="洛伦兹力偏转">
+        <h2>洛伦兹力偏转（螺旋轨道）</h2>
+        <p class="formula">\(\vec F=q\vec v\times \vec B,\quad r=\frac{mv_\perp}{|q|B}\)</p>
+        <div class="controls">
+          <label>电荷 q <input id="lorQ" type="range" min="-2" max="2" step="0.1" value="1"><span id="lorQVal"></span></label>
+          <label>质量 m <input id="lorM" type="range" min="0.5" max="5" step="0.1" value="1.2"><span id="lorMVal"></span></label>
+          <label>磁场 B <input id="lorB" type="range" min="0.2" max="3" step="0.1" value="1.2"><span id="lorBVal"></span></label>
+          <label>\(v_\perp\) <input id="lorVp" type="range" min="1" max="8" step="0.1" value="4.5"><span id="lorVpVal"></span></label>
+          <label>\(v_\parallel\) <input id="lorVz" type="range" min="-5" max="5" step="0.1" value="1.5"><span id="lorVzVal"></span></label>
+          <button id="lorReset" class="small-btn">重置轨迹</button>
+        </div>
+        <canvas id="lorCanvas" class="viz-canvas"></canvas>
+      </article>
+
+      <article class="module" id="module-optics" data-module="optics" data-title="光学仿真">
+        <h2>光学仿真（反射折射 + 双缝干涉）</h2>
+        <p class="formula">\(n_1\sin\theta_1=n_2\sin\theta_2,\quad I\propto \cos^2\Big(\frac{\pi d\sin\theta}{\lambda}\Big)\)</p>
+        <div class="controls">
+          <label>模式
+            <select id="optMode">
+              <option value="ray">反射/折射</option>
+              <option value="double">双缝干涉</option>
+            </select>
+          </label>
+          <label>入射角 <input id="optAngle" type="range" min="5" max="85" step="1" value="40"><span id="optAngleVal"></span></label>
+          <label>\(n_1\) <input id="optN1" type="range" min="1" max="2" step="0.01" value="1"><span id="optN1Val"></span></label>
+          <label>\(n_2\) <input id="optN2" type="range" min="1" max="2" step="0.01" value="1.5"><span id="optN2Val"></span></label>
+          <label>\(\lambda\) (nm) <input id="optLam" type="range" min="380" max="700" step="1" value="550"><span id="optLamVal"></span></label>
+          <label>缝间距 d (mm) <input id="optD" type="range" min="0.1" max="1.0" step="0.01" value="0.35"><span id="optDVal"></span></label>
+          <label>屏距 L (m) <input id="optL" type="range" min="0.5" max="3" step="0.1" value="1.4"><span id="optLVal"></span></label>
+        </div>
+        <canvas id="optCanvas" class="viz-canvas"></canvas>
+      </article>
+
+      <article class="module" id="module-doppler" data-module="doppler" data-title="多普勒效应">
+        <h2>多普勒效应（移动波源）</h2>
+        <p class="formula">\(f' = f\frac{c}{c\mp v_s}\)</p>
+        <div class="controls">
+          <label>波速 c <input id="dopC" type="range" min="100" max="420" step="5" value="280"><span id="dopCVal"></span></label>
+          <label>源速 \(v_s\) <input id="dopVs" type="range" min="0" max="160" step="1" value="80"><span id="dopVsVal"></span></label>
+          <label>源频率 f <input id="dopF" type="range" min="1" max="12" step="0.1" value="4"><span id="dopFVal"></span></label>
+          <label>观察者位置 x% <input id="dopObs" type="range" min="10" max="90" step="1" value="80"><span id="dopObsVal"></span></label>
+          <button id="dopReset" class="small-btn">重置波前</button>
+          <div class="readout" id="dopInfo"></div>
+        </div>
+        <canvas id="dopCanvas" class="viz-canvas"></canvas>
+      </article>
+
+      <article class="module" id="module-riemann" data-module="riemann" data-title="微积分直观化">
+        <h2>微积分直观化（黎曼和）</h2>
+        <p class="formula">\(\int_a^b f(x)\,dx \approx \sum_{i=1}^{n} f(x_i^*)\Delta x\)</p>
+        <div class="controls">
+          <label>函数
+            <select id="rieFn">
+              <option value="x2">\(x^2\)</option>
+              <option value="sin">\(\sin x + 1\)</option>
+            </select>
+          </label>
+          <label>分割 n <input id="rieN" type="range" min="2" max="120" step="1" value="24"><span id="rieNVal"></span></label>
+          <label>a <input id="rieA" type="range" min="-5" max="4" step="0.1" value="0"><span id="rieAVal"></span></label>
+          <label>b <input id="rieB" type="range" min="-4" max="5" step="0.1" value="3"><span id="rieBVal"></span></label>
+          <div class="readout" id="rieInfo"></div>
+        </div>
+        <canvas id="rieCanvas" class="viz-canvas"></canvas>
+      </article>
+
+      <article class="module" id="module-fourier" data-module="fourier" data-title="傅里叶级数">
+        <h2>傅里叶级数（旋转圆周合成闭合曲线）</h2>
+        <p class="formula">\(\hat f_k = \frac{1}{N}\sum_{n=0}^{N-1} f_n e^{-i2\pi kn/N}\)</p>
+        <div class="controls">
+          <label>目标轮廓
+            <select id="fourierShape">
+              <option value="heart">心形</option>
+              <option value="star">星形</option>
+              <option value="square">方形</option>
+            </select>
+          </label>
+          <label>圆周数量 <input id="fourierTerms" type="range" min="5" max="90" step="1" value="30"><span id="fourierTermsVal"></span></label>
+          <label>绘制速度 <input id="fourierSpeed" type="range" min="0.2" max="2" step="0.1" value="1"><span id="fourierSpeedVal"></span></label>
+          <button id="fourierReset" class="small-btn">重置描边</button>
+        </div>
+        <canvas id="fourierCanvas" class="viz-canvas"></canvas>
+      </article>
+
+      <article class="module" id="module-linalg" data-module="linalg" data-title="线性代数视界">
+        <h2>线性代数视界（矩阵变换网格）</h2>
+        <p class="formula">\(\begin{bmatrix}x'\\y'\end{bmatrix}=A\begin{bmatrix}x\\y\end{bmatrix}\)</p>
+        <div class="controls">
+          <label>\(a_{11}\) <input id="la11" type="range" min="-2" max="2" step="0.05" value="1"><span id="la11Val"></span></label>
+          <label>\(a_{12}\) <input id="la12" type="range" min="-2" max="2" step="0.05" value="0.4"><span id="la12Val"></span></label>
+          <label>\(a_{21}\) <input id="la21" type="range" min="-2" max="2" step="0.05" value="0.2"><span id="la21Val"></span></label>
+          <label>\(a_{22}\) <input id="la22" type="range" min="-2" max="2" step="0.05" value="1"><span id="la22Val"></span></label>
+          <div class="readout" id="laInfo"></div>
+        </div>
+        <canvas id="laCanvas" class="viz-canvas"></canvas>
+      </article>
+
+      <article class="module" id="module-arvr" data-module="arvr" data-title="AR/VR 投影">
+        <h2>AR/VR 投影（3D 模型示例）</h2>
+        <p class="formula">\(z=\frac{\sin(r)}{r},\quad r=\sqrt{x^2+y^2}\)</p>
+        <div class="controls">
+          <label>模型
+            <select id="arModel">
+              <option value="surface">波纹曲面</option>
+              <option value="field">电势山谷</option>
+            </select>
+          </label>
+          <label>旋转速度 <input id="arSpeed" type="range" min="0.1" max="2" step="0.1" value="0.8"><span id="arSpeedVal"></span></label>
+          <button id="xrCheck" class="small-btn">检查 AR 支持</button>
+          <button id="xrStart" class="small-btn">尝试进入 AR 会话</button>
+          <div class="readout" id="xrInfo"></div>
+        </div>
+        <canvas id="arCanvas" class="viz-canvas"></canvas>
+      </article>
+    </section>
+  </main>
+</body>
+</html>
